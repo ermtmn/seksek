@@ -1,6 +1,6 @@
 # Seksek
 
-Azaleasan'ın dikey oynanan seksek oyunu. iOS ve Android için Capacitor ile paketlenir, online oyun ve sıralama Firebase ile çalışır.
+Azaleasan'ın dikey oynanan seksek oyunu. App Store adı: **Seksek Oyna** (Apple ID 6844020333); telefonda simgenin altında "Seksek" yazar. iOS ve Android için Capacitor ile paketlenir, online oyun ve sıralama Firebase ile çalışır.
 
 - **Uygulama kimliği:** `com.azaleasan.seksek` (Android paket adı ve iOS bundle ID)
 - **Site:** https://azaleasan.com/seksek/ · Gizlilik: https://azaleasan.com/seksek/privacy/ · Koşullar: https://azaleasan.com/seksek/terms/

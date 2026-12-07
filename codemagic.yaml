@@ -5,7 +5,7 @@
 #  - Android: Code signing identities → Android keystores → "seksek_upload_key" adıyla keystore yükle
 #  - Android yayın (sonra): Environment variables → "google_play" grubu → GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
 #  - iOS: Team integrations → App Store Connect API anahtarı ekle, adı "Azaleasan ASC"
-#  - iOS: APP_STORE_APPLE_ID değerini App Store Connect'teki uygulama kimliğiyle değiştir
+#  - iOS: Code signing identities → iOS certificates (Apple Distribution) + provisioning profile "Seksek App Store"
 
 workflows:
   android-release:
@@ -58,7 +58,7 @@ workflows:
         bundle_identifier: com.azaleasan.seksek
       vars:
         BUNDLE_ID: "com.azaleasan.seksek"
-        APP_STORE_APPLE_ID: 0000000000 # App Store Connect → Uygulama Bilgileri → Apple ID
+        APP_STORE_APPLE_ID: 6844020333 # App Store Connect → "Seksek Oyna" → Apple ID
     scripts:
       - name: Paketleri kur
         script: npm ci
@@ -69,10 +69,13 @@ workflows:
       - name: İmza profillerini uygula
         script: xcode-project use-profiles
       - name: Sürüm numarası
+        # TestFlight'taki son derleme numarasının bir fazlası (ilk derlemede 1)
         script: |
-          LATEST=$(app-store-connect get-latest-build-number "$APP_STORE_APPLE_ID" 2>/dev/null || echo 0)
-          cd ios/App
-          agvtool new-version -all $((LATEST + 1))
+          LATEST=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" 2>/dev/null || echo 0)
+          case "$LATEST" in ''|*[!0-9]*) LATEST=0;; esac
+          NEXT=$((LATEST + 1))
+          echo "iOS build number: $NEXT"
+          sed -i '' "s/CURRENT_PROJECT_VERSION = [0-9]*;/CURRENT_PROJECT_VERSION = $NEXT;/g" ios/App/App.xcodeproj/project.pbxproj
       - name: IPA derle
         script: xcode-project build-ipa --project ios/App/App.xcodeproj --scheme App
     artifacts:
