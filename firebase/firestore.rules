@@ -1,0 +1,26 @@
+rules_version = '2';
+// Seksek — Cloud Firestore güvenlik kuralları
+// Firebase konsolu → Firestore Database → Kurallar sekmesine yapıştırıp Yayınla.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Sıralama: herkes okur, herkes sadece kendi kaydını yazar/siler.
+    match /scores/{uid} {
+      allow read: if request.auth != null;
+      allow create, update: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['n', 'b', 'w', 'at'])
+        && request.resource.data.n is string
+        && request.resource.data.n.size() <= 14
+        && (!('w' in request.resource.data) || request.resource.data.w is int)
+        && (!('b' in request.resource.data) || (request.resource.data.b is list && request.resource.data.b.size() <= 3));
+      allow delete: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // Bildirimler: oyuncu sadece kendi bildirim listesini yazar; başkası okuyamaz.
+    // Sen bunları Firebase konsolundan görürsün.
+    match /reports/{uid} {
+      allow get, create, update, delete: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}
