@@ -5,7 +5,8 @@
   "description": "Seksek — Azaleasan",
   "scripts": {
     "vendor": "node scripts/vendor.js",
-    "sync": "npm run vendor && npx cap sync"
+    "sync": "npm run vendor && npx cap sync",
+    "version:apply": "node scripts/version.js"
   },
   "dependencies": {
     "@capacitor/android": "^9.1.0",
@@ -15,5 +16,6 @@
   },
   "devDependencies": {
     "@capacitor/cli": "^9.1.0"
-  }
+  },
+  "appVersion": "1.0"
 }

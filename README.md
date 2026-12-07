@@ -51,3 +51,9 @@ iOS derlemesi Mac gerektirir; bunun yerine Codemagic kullanılır.
 - **Android imza:** Team settings → Code signing identities → Android keystores → keystore yükle, referans adı `seksek_upload_key`.
 - **Google Play:** Environment variables → grup `google_play` → `GCLOUD_SERVICE_ACCOUNT_CREDENTIALS` (Play Console servis hesabı JSON'u). İlk AAB'yi Play Console'a elle yüklemek gerekir; sonrakiler otomatik gider.
 - **App Store Connect:** Team integrations → App Store Connect API anahtarı ekle, adı `Azaleasan ASC`. `codemagic.yaml` içindeki `APP_STORE_APPLE_ID` değerini uygulamanın Apple ID'siyle değiştir.
+
+## Sürüm numarası
+
+Tek yer: `package.json` içindeki `"appVersion"` (şu an `1.0`). Mağazaya yeni sürüm gönderirken bunu artır (1.0 → 1.0.1),
+App Store Connect'te açtığın sürüm numarası da aynı olsun. Codemagic derlemede `npm run version:apply` ile Android
+`versionName`, iOS `MARKETING_VERSION` ve oyun içindeki sürüm yazısını eşitler. Derleme numaraları otomatik artar.

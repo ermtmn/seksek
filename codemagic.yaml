@@ -24,7 +24,7 @@ workflows:
       - name: Paketleri kur
         script: npm ci
       - name: Web dosyalarını hazırla
-        script: npm run vendor
+        script: npm run vendor && npm run version:apply
       - name: Android projesini eşitle
         script: npx cap sync android
       - name: AAB derle
@@ -63,7 +63,7 @@ workflows:
       - name: Paketleri kur
         script: npm ci
       - name: Web dosyalarını hazırla
-        script: npm run vendor
+        script: npm run vendor && npm run version:apply
       - name: iOS projesini eşitle
         script: npx cap sync ios
       - name: İmza profillerini uygula
