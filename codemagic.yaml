@@ -3,7 +3,7 @@
 #
 # Codemagic'te bir kez yapılacaklar (ayrıntılar README.md'de):
 #  - Android: Code signing identities → Android keystores → "seksek_upload_key" adıyla keystore yükle
-#  - Android yayın: Environment variables → "google_play" grubu → GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
+#  - Android yayın (sonra): Environment variables → "google_play" grubu → GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
 #  - iOS: Team integrations → App Store Connect API anahtarı ekle, adı "Azaleasan ASC"
 #  - iOS: APP_STORE_APPLE_ID değerini App Store Connect'teki uygulama kimliğiyle değiştir
 
@@ -17,15 +17,9 @@ workflows:
       java: 21
       android_signing:
         - seksek_upload_key
-      groups:
-        - google_play
       vars:
         PACKAGE_NAME: "com.azaleasan.seksek"
-    triggering:
-      events:
-        - tag
-      tag_patterns:
-        - pattern: "v*"
+    # Codemagic arayüzünden "Start new build" ile elle başlatılır.
     scripts:
       - name: Paketleri kur
         script: npm ci
@@ -33,22 +27,22 @@ workflows:
         script: npm run vendor
       - name: Android projesini eşitle
         script: npx cap sync android
-      - name: Sürüm numarası
-        script: |
-          LATEST=$(google-play get-latest-build-number --package-name "$PACKAGE_NAME" 2>/dev/null || echo 0)
-          echo "BUILD_NUMBER=$((LATEST + 1))" >> $CM_ENV
       - name: AAB derle
+        # versionCode = Codemagic'in kendi derleme numarası (BUILD_NUMBER), her derlemede artar
         script: |
           cd android
           chmod +x gradlew
           ./gradlew bundleRelease
     artifacts:
       - android/app/build/outputs/**/*.aab
-    publishing:
-      google_play:
-        credentials: $GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
-        track: internal
-        submit_as_draft: true
+    # İlk AAB Play Console'a elle yüklendikten sonra otomatik yayın için:
+    #  1) Codemagic → Environment variables → "google_play" grubu → GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
+    #  2) environment altına "groups: [google_play]" ekle ve aşağıdaki bloğun başındaki # işaretlerini kaldır
+    # publishing:
+    #   google_play:
+    #     credentials: $GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
+    #     track: internal
+    #     submit_as_draft: true
 
   ios-release:
     name: Seksek iOS
@@ -65,11 +59,6 @@ workflows:
       vars:
         BUNDLE_ID: "com.azaleasan.seksek"
         APP_STORE_APPLE_ID: 0000000000 # App Store Connect → Uygulama Bilgileri → Apple ID
-    triggering:
-      events:
-        - tag
-      tag_patterns:
-        - pattern: "v*"
     scripts:
       - name: Paketleri kur
         script: npm ci
