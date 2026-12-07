@@ -107,9 +107,9 @@
         peersRef.off('value', onPeersVal); evQuery.off('child_added', onEv); stRef.off('value', onSt); connRef.off('value', onConn);
         var others = list.filter(function (p) { return !p.sameTab; }).length;
         meRef.onDisconnect().cancel();
-        // Son çıkan odayı tamamen siler.
-        var p = others === 0 ? base.remove() : meRef.remove();
-        return Promise.resolve(p).then(function () {}, function () { return meRef.remove().catch(function () {}); });
+        // Son çıkan oyuncu önce olayları ve durumu, sonra kendini siler; oda kaydı tamamen kalkar.
+        var clean = others === 0 ? base.update({ ev: null, st: null }).catch(function () {}) : Promise.resolve();
+        return clean.then(function () { return meRef.remove(); }).then(function () {}, function () {});
       }
     };
     return Promise.resolve(room);

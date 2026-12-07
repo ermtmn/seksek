@@ -5,22 +5,22 @@
     "rooms": {
       "$code": {
         ".read": "auth != null && $code.matches(/^seksek-[a-z0-9]{4}$/)",
-        ".write": "auth != null && !newData.exists() && (!data.child('peers').exists() || (data.child('peers').numChildren() == 1 && data.child('peers').child(auth.uid).exists()))",
         "peers": {
           "$uid": {
             ".write": "auth != null && auth.uid == $uid && $code.matches(/^seksek-[a-z0-9]{4}$/)",
-            ".validate": "!newData.exists() || (newData.hasChildren(['p', 'ts']) && newData.parent().numChildren() <= 4)"
+            ".validate": "!newData.exists() || newData.hasChildren(['p', 'ts'])"
           }
         },
         "ev": {
           ".indexOn": ["ts"],
+          ".write": "auth != null && !newData.exists() && root.child('rooms').child($code).child('peers').child(auth.uid).exists()",
           "$id": {
             ".write": "auth != null && !data.exists() && newData.child('peer').val() == auth.uid && root.child('rooms').child($code).child('peers').child(auth.uid).exists()",
             ".validate": "newData.hasChildren(['topic', 'peer', 'ts'])"
           }
         },
         "st": {
-          ".write": "auth != null && newData.child('peer').val() == auth.uid && root.child('rooms').child($code).child('peers').child(auth.uid).exists()"
+          ".write": "auth != null && root.child('rooms').child($code).child('peers').child(auth.uid).exists() && (!newData.exists() || newData.child('peer').val() == auth.uid)"
         }
       }
     }
