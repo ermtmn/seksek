@@ -333,11 +333,17 @@ function newRun(){
 }
 function setPhase(ph){
  S.phase=ph;const act=myTurn();
- const hop=ph==='hop',pick=ph==='pick',thr=ph==='aim'||ph==='power';
- $('#waitRow').style.display=act?'none':'flex';
- $('#hopRow').style.display=act&&hop?'flex':'none';$('#bigRow').style.display=act&&!hop?'flex':'none';
- const b=$('#bigB');b.disabled=!(thr||pick);
- b.innerHTML=ph==='aim'?'FIRLAT<small>önce yönü seç</small>':ph==='power'?'FIRLAT<small>şimdi uzaklığı seç</small>':pick?'TAŞI AL<small>eğil ve al</small>':'…';
+ // Kontroller sadece etkileşimli aşamalarda değişir; animasyon/geçiş aşamalarında
+ // önceki görünüm korunur (her adımda butonların yanıp sönmesini önler).
+ const CTRL={aim:'big',power:'big',pick:'big',hop:'hop',idle:'big'};
+ const want=!act?'wait':(CTRL[ph]||S.ctrl||'big');
+ if(want!==S.ctrl){S.ctrl=want;
+  $('#waitRow').style.display=want==='wait'?'flex':'none';
+  $('#hopRow').style.display=want==='hop'?'flex':'none';
+  $('#bigRow').style.display=want==='big'?'flex':'none';}
+ const b=$('#bigB');const lbl=ph==='aim'?'FIRLAT<small>önce yönü seç</small>':ph==='power'?'FIRLAT<small>şimdi uzaklığı seç</small>':ph==='pick'?'TAŞI AL<small>eğil ve al</small>':ph==='idle'?'…':null;
+ if(lbl!==null&&b.innerHTML!==lbl)b.innerHTML=lbl;
+ b.disabled=ph==='idle';
  msg();tutCoach();sendState(true);
 }
 function msgText(){
@@ -350,7 +356,7 @@ function msgText(){
   return st.dir==='f'?'Sek! İleri':'Sek! Geri dön'}
  if(S.phase==='pick')return'Eğil ve taşını al!';
  return'';}
-function msg(){let s=msgText();if(S.mode==='online'&&!myTurn()&&pl())s=`${pl().name} oynuyor… ${s}`;$('#msg').textContent=s}
+function msg(){let s=msgText();if(!s&&['anim','fly','landed','wait'].includes(S.phase))return;if(S.mode==='online'&&!myTurn()&&pl())s=`${pl().name} oynuyor… ${s}`;const e=$('#msg');if(e.textContent!==s)e.textContent=s}
 function chips(){
  $('#chips').innerHTML=S.players.map((p,i)=>`<div class="chip${i===S.cur?' on':''}${p.left?' gone':''}" style="--c:${p.c}"><b>${p.done&&!p.left?'✓':p.level}</b><span></span></div>`).join('');
  [...$('#chips').querySelectorAll('span')].forEach((e,i)=>e.textContent=S.players.length>2&&i!==S.cur?'':S.players[i].name);
@@ -486,7 +492,7 @@ function render(now){
  if(!S.players.length||!pl())return;
  const pulse=.5+.5*Math.sin(now/180);
  if(['aim','power','fly'].includes(S.phase)&&CELLS[S.target]){ctx.strokeStyle=`rgba(255,240,120,${.35+.4*pulse})`;ctx.lineWidth=U*.07;ctx.setLineDash([U*.12,U*.1]);cellPath(ctx,CELLS[S.target],.06);ctx.stroke();ctx.setLineDash([])}
- if(S.phase==='hop'&&D().hint&&S.steps){S.steps[S.si].cells.forEach(i=>{ctx.fillStyle=`rgba(255,240,120,${.10+.12*pulse})`;cellPath(ctx,CELLS[i]);ctx.fill()})}
+ if((S.phase==='hop'||S.phase==='anim')&&D().hint&&S.steps&&S.steps[S.si]){S.steps[S.si].cells.forEach(i=>{ctx.fillStyle=`rgba(255,240,120,${.10+.12*pulse})`;cellPath(ctx,CELLS[i]);ctx.fill()})}
  if(S.phase==='aim'){const [x,y0]=P(S.aimX,-.3),[,y1]=P(S.aimX,8.2);ctx.strokeStyle='#ffffffaa';ctx.lineWidth=3;ctx.setLineDash([8,8]);ctx.beginPath();ctx.moveTo(x,y0);ctx.lineTo(x,y1);ctx.stroke();ctx.setLineDash([]);
   const [hx,hy]=P(HAND.x,HAND.y);ctx.beginPath();ctx.moveTo(hx,hy);ctx.lineTo(x,y0);ctx.stroke()}
  if(S.phase==='power'){const [x,y]=P(S.lockX,S.powY);ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,U*SR*1.4,0,7);ctx.moveTo(x-U*.3,y);ctx.lineTo(x+U*.3,y);ctx.moveTo(x,y-U*.3);ctx.lineTo(x,y+U*.3);ctx.stroke();
