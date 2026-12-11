@@ -14,7 +14,7 @@ android {
         applicationId "com.azaleasan.seksek"
         minSdkVersion rootProject.ext.minSdkVersion
         versionCode ((System.getenv("BUILD_NUMBER") ?: "1") as Integer)
-        versionName "1.0"
+        versionName "1.0.1"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
