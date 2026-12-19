@@ -77,9 +77,15 @@ workflows:
           echo "iOS build number: $NEXT"
           sed -i '' "s/CURRENT_PROJECT_VERSION = [0-9]*;/CURRENT_PROJECT_VERSION = $NEXT;/g" ios/App/App.xcodeproj/project.pbxproj
       - name: IPA derle
-        script: xcode-project build-ipa --project ios/App/App.xcodeproj --scheme App
+        script: |
+          if ! xcode-project build-ipa --project ios/App/App.xcodeproj --scheme App; then
+            echo "===== HATA ÖZETİ ====="
+            grep -h -E "error:|provisioning profile|entitlement" /tmp/xcodebuild_logs/*.log | sort -u | head -40
+            exit 1
+          fi
     artifacts:
       - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
     publishing:
       app_store_connect:
         auth: integration
