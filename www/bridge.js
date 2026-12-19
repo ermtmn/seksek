@@ -84,7 +84,13 @@
       emit: function (topic, data) {
         var msg = { topic: topic, data: data === undefined ? null : JSON.parse(JSON.stringify(data)), peer: me, ts: TS };
         // Oyun durumu (k:"st") saniyede birkaç kez gelir: tek kayda yazılır, liste büyümez.
-        var p = (data && data.k === 'st') ? stRef.set(msg) : base.child('ev').push(msg);
+        var p;
+        if (data && data.k === 'st') p = stRef.set(msg);
+        else {
+          // Olay mesajları 30 sn sonra gönderen tarafından silinir; oda verisi büyümez.
+          var ref = base.child('ev').push();
+          p = ref.set(msg).then(function () { setTimeout(function () { ref.remove().catch(function () {}); }, 30000); });
+        }
         return Promise.resolve(p).then(function () {}, function (e) { console.warn('emit', e); });
       },
       on: function (topic, fn) {

@@ -227,7 +227,7 @@ input.tx:focus{border-color:var(--chalk)}
 {
 const $=s=>document.querySelector(s);
 // ---- Yayından önce doldurulacak geliştirici bilgileri ----
-const DEV={name:'Azaleasan',email:'support@azaleasan.com',site:'https://azaleasan.com',version:'1.0.1'};
+const DEV={name:'Azaleasan',email:'support@azaleasan.com',site:'https://azaleasan.com',version:'1.0.2'};
 const cv=$('#cv'),ctx=cv.getContext('2d');
 const COLORS=['#ff7eb6','#6ec8ff','#b5f25c','#ffb347'];
 const DIFF=[{n:'Kolay',aim:1.5,pow:3.6,noise:.02,hint:1,mult:1},{n:'Normal',aim:2.1,pow:5,noise:.05,hint:1,mult:1.5},{n:'Zor',aim:2.8,pow:6.6,noise:.09,hint:0,mult:2}];
@@ -659,6 +659,9 @@ function netMsg(m){
   if(m.peer!==n.order[S.cur]||d.no!==n.turnNo)return;applyState(d)}
  if((d.k==='turn'||d.k==='win')&&typeof d.no==='number'&&d.no>n.turnNo){
   const from=n.order.indexOf(m.peer);if(from<0)return;
+  const cp=S.players[S.cur],firstActive=S.players.findIndex(q=>!q.left);
+  if(!(from===S.cur||(cp&&cp.left&&from===firstActive)))return; // yetkisiz / sahte mesaj
+  if(typeof d.no!=='number'||d.no>n.turnNo+5)return;
   n.turnNo=d.no;unpackP(d.P);
   if(d.k==='win'){const w=S.players[d.idx|0];if(!w)return;S.cur=d.idx|0;S.phase='over';chips();return info('Kazanan!',`<b style="color:${w.c}">${esc(w.name)}</b> 10 kareyi bitirdi ve kazandı!<br><br>`+standings(),()=>toMenu(),'Ana menü')}
   S.cur=Math.max(0,Math.min(S.players.length-1,d.cur|0));showTurn(String(d.why||'').slice(0,120));

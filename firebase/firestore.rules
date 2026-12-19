@@ -1,26 +1,50 @@
 rules_version = '2';
-// Seksek — Cloud Firestore güvenlik kuralları
-// Firebase konsolu → Firestore Database → Kurallar sekmesine yapıştırıp Yayınla.
+// Seksek — Cloud Firestore güvenlik kuralları (1.0.2)
+// Firebase konsolu → Firestore Database → Rules sekmesine yapıştırıp Publish.
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Sıralama: herkes okur, herkes sadece kendi kaydını yazar/siler.
-    match /scores/{uid} {
-      allow read: if request.auth != null;
-      allow create, update: if request.auth != null
-        && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['n', 'b', 'w', 'at'])
-        && request.resource.data.n is string
-        && request.resource.data.n.size() <= 14
-        && (!('w' in request.resource.data) || request.resource.data.w is int)
-        && (!('b' in request.resource.data) || (request.resource.data.b is list && request.resource.data.b.size() <= 3));
-      allow delete: if request.auth != null && request.auth.uid == uid;
+    function signedIn() { return request.auth != null; }
+    function owner(uid) { return signedIn() && request.auth.uid == uid; }
+
+    // Bir zorluk seviyesindeki en iyi skor: boş ya da {p: puan, s: süre(sn), h: hata}.
+    // En yüksek mümkün puan 10.000 (Zor: 5000 × 2).
+    function validBest(x) {
+      return x == null || (
+        x is map && x.keys().hasOnly(['p', 's', 'h'])
+        && x.p is int && x.p >= 0 && x.p <= 10000
+        && x.s is int && x.s >= 1 && x.s <= 86400
+        && x.h is int && x.h >= 0 && x.h <= 10000);
     }
 
-    // Bildirimler: oyuncu sadece kendi bildirim listesini yazar; başkası okuyamaz.
+    function validScore(d) {
+      return d.keys().hasOnly(['n', 'b', 'w', 'at'])
+        && d.n is string && d.n.size() >= 1 && d.n.size() <= 14
+        && d.get('w', 0) is int && d.get('w', 0) >= 0
+        && (!('at' in d) || d.at is int)
+        && (!('b' in d) || (d.b is list && d.b.size() == 3
+              && validBest(d.b[0]) && validBest(d.b[1]) && validBest(d.b[2])));
+    }
+
+    // Sıralama: giriş yapan herkes okur; herkes sadece kendi kaydını yazar/siler.
+    // Galibiyet sayısı bir kayıtta en fazla 1 artabilir.
+    match /scores/{uid} {
+      allow read: if signedIn();
+      allow create: if owner(uid) && validScore(request.resource.data)
+        && request.resource.data.get('w', 0) <= 1;
+      allow update: if owner(uid) && validScore(request.resource.data)
+        && request.resource.data.get('w', 0) <= resource.data.get('w', 0) + 1;
+      allow delete: if owner(uid);
+    }
+
+    // Bildirimler: oyuncu sadece kendi listesini yazar (en fazla 50 kayıt); başkası okuyamaz.
     // Sen bunları Firebase konsolundan görürsün.
     match /reports/{uid} {
-      allow get, create, update, delete: if request.auth != null && request.auth.uid == uid;
+      allow get, delete: if owner(uid);
+      allow create, update: if owner(uid)
+        && request.resource.data.keys().hasOnly(['r'])
+        && request.resource.data.r is list
+        && request.resource.data.r.size() <= 50;
     }
   }
 }

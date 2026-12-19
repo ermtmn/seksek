@@ -8,19 +8,314 @@
         "peers": {
           "$uid": {
             ".write": "auth != null && auth.uid == $uid && $code.matches(/^seksek-[a-z0-9]{4}$/)",
-            ".validate": "!newData.exists() || newData.hasChildren(['p', 'ts'])"
+            ".validate": "newData.hasChildren(['p', 'ts'])",
+            "p": {
+              "nm": {
+                ".validate": "newData.isString() && newData.val().length <= 20"
+              },
+              "t": {
+                ".validate": "newData.isNumber()"
+              },
+              "v": {
+                ".validate": "newData.isNumber()"
+              },
+              "h": {
+                ".validate": "newData.isNumber()"
+              },
+              "$other": {
+                ".validate": false
+              }
+            },
+            "ts": {
+              ".validate": "newData.isNumber() && newData.val() <= now"
+            },
+            "$other": {
+              ".validate": false
+            }
           }
         },
         "ev": {
-          ".indexOn": ["ts"],
+          ".indexOn": [
+            "ts"
+          ],
           ".write": "auth != null && !newData.exists() && root.child('rooms').child($code).child('peers').child(auth.uid).exists()",
           "$id": {
-            ".write": "auth != null && !data.exists() && newData.child('peer').val() == auth.uid && root.child('rooms').child($code).child('peers').child(auth.uid).exists()",
-            ".validate": "newData.hasChildren(['topic', 'peer', 'ts'])"
+            ".write": "auth != null && ((!data.exists() && newData.child('peer').val() == auth.uid && root.child('rooms').child($code).child('peers').child(auth.uid).exists()) || (data.exists() && !newData.exists() && data.child('peer').val() == auth.uid))",
+            ".validate": "newData.hasChildren(['topic', 'peer', 'ts'])",
+            "topic": {
+              ".validate": "newData.val() == 'g'"
+            },
+            "peer": {
+              ".validate": "newData.val() == auth.uid"
+            },
+            "ts": {
+              ".validate": "newData.isNumber() && newData.val() <= now"
+            },
+            "data": {
+              ".validate": "newData.hasChild('k')",
+              "k": {
+                ".validate": "newData.isString() && newData.val().length <= 8"
+              },
+              "peer": {
+                ".validate": "newData.isString() && newData.val().length <= 40"
+              },
+              "no": {
+                ".validate": "newData.isNumber()"
+              },
+              "cur": {
+                ".validate": "newData.isNumber()"
+              },
+              "idx": {
+                ".validate": "newData.isNumber()"
+              },
+              "diff": {
+                ".validate": "newData.isNumber()"
+              },
+              "ph": {
+                ".validate": "newData.isString() && newData.val().length <= 8"
+              },
+              "tg": {
+                ".validate": "newData.isNumber()"
+              },
+              "ax": {
+                ".validate": "newData.isNumber()"
+              },
+              "py": {
+                ".validate": "newData.isNumber()"
+              },
+              "lx": {
+                ".validate": "newData.isNumber()"
+              },
+              "fo": {
+                ".validate": "newData.isString() && newData.val().length <= 1"
+              },
+              "si": {
+                ".validate": "newData.isNumber()"
+              },
+              "ad": {
+                ".validate": "newData.isNumber()"
+              },
+              "pd": {
+                ".validate": "newData.isNumber()"
+              },
+              "why": {
+                ".validate": "newData.isString() && newData.val().length <= 200"
+              },
+              "order": {
+                "$i": {
+                  ".validate": "$i.matches(/^[0-3]$/) && (newData.isString() && newData.val().length <= 40)"
+                }
+              },
+              "names": {
+                "$i": {
+                  ".validate": "$i.matches(/^[0-3]$/) && (newData.isString() && newData.val().length <= 20)"
+                }
+              },
+              "P": {
+                "$i": {
+                  "$i": {
+                    ".validate": "$i.matches(/^[0-3]$/) && (newData.isNumber())"
+                  },
+                  ".validate": "$i.matches(/^[0-3]$/)"
+                }
+              },
+              "s": {
+                "$i": {
+                  ".validate": "$i.matches(/^[0-3]$/) && (newData.isNumber())"
+                }
+              },
+              "f": {
+                "$i": {
+                  ".validate": "$i.matches(/^[0-7]$/) && (newData.isNumber())"
+                }
+              },
+              "an": {
+                "i": {
+                  ".validate": "newData.isNumber()"
+                },
+                "k": {
+                  ".validate": "newData.isString() && newData.val().length <= 8"
+                },
+                "t": {
+                  ".validate": "newData.isNumber()"
+                },
+                "dur": {
+                  ".validate": "newData.isNumber()"
+                },
+                "fx": {
+                  ".validate": "newData.isNumber()"
+                },
+                "fy": {
+                  ".validate": "newData.isNumber()"
+                },
+                "tx": {
+                  ".validate": "newData.isNumber()"
+                },
+                "ty": {
+                  ".validate": "newData.isNumber()"
+                },
+                "fr": {
+                  "$i": {
+                    ".validate": "$i.matches(/^[0-6]$/) && (newData.isNumber())"
+                  }
+                },
+                "to": {
+                  "$i": {
+                    ".validate": "$i.matches(/^[0-6]$/) && (newData.isNumber())"
+                  }
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              "$other": {
+                ".validate": false
+              }
+            },
+            "$other": {
+              ".validate": false
+            }
           }
         },
         "st": {
-          ".write": "auth != null && root.child('rooms').child($code).child('peers').child(auth.uid).exists() && (!newData.exists() || newData.child('peer').val() == auth.uid)"
+          ".write": "auth != null && root.child('rooms').child($code).child('peers').child(auth.uid).exists() && (!newData.exists() || newData.child('peer').val() == auth.uid)",
+          ".validate": "newData.hasChildren(['topic', 'peer', 'ts'])",
+          "topic": {
+            ".validate": "newData.val() == 'g'"
+          },
+          "peer": {
+            ".validate": "newData.val() == auth.uid"
+          },
+          "ts": {
+            ".validate": "newData.isNumber() && newData.val() <= now"
+          },
+          "data": {
+            ".validate": "newData.hasChild('k')",
+            "k": {
+              ".validate": "newData.isString() && newData.val().length <= 8"
+            },
+            "peer": {
+              ".validate": "newData.isString() && newData.val().length <= 40"
+            },
+            "no": {
+              ".validate": "newData.isNumber()"
+            },
+            "cur": {
+              ".validate": "newData.isNumber()"
+            },
+            "idx": {
+              ".validate": "newData.isNumber()"
+            },
+            "diff": {
+              ".validate": "newData.isNumber()"
+            },
+            "ph": {
+              ".validate": "newData.isString() && newData.val().length <= 8"
+            },
+            "tg": {
+              ".validate": "newData.isNumber()"
+            },
+            "ax": {
+              ".validate": "newData.isNumber()"
+            },
+            "py": {
+              ".validate": "newData.isNumber()"
+            },
+            "lx": {
+              ".validate": "newData.isNumber()"
+            },
+            "fo": {
+              ".validate": "newData.isString() && newData.val().length <= 1"
+            },
+            "si": {
+              ".validate": "newData.isNumber()"
+            },
+            "ad": {
+              ".validate": "newData.isNumber()"
+            },
+            "pd": {
+              ".validate": "newData.isNumber()"
+            },
+            "why": {
+              ".validate": "newData.isString() && newData.val().length <= 200"
+            },
+            "order": {
+              "$i": {
+                ".validate": "$i.matches(/^[0-3]$/) && (newData.isString() && newData.val().length <= 40)"
+              }
+            },
+            "names": {
+              "$i": {
+                ".validate": "$i.matches(/^[0-3]$/) && (newData.isString() && newData.val().length <= 20)"
+              }
+            },
+            "P": {
+              "$i": {
+                "$i": {
+                  ".validate": "$i.matches(/^[0-3]$/) && (newData.isNumber())"
+                },
+                ".validate": "$i.matches(/^[0-3]$/)"
+              }
+            },
+            "s": {
+              "$i": {
+                ".validate": "$i.matches(/^[0-3]$/) && (newData.isNumber())"
+              }
+            },
+            "f": {
+              "$i": {
+                ".validate": "$i.matches(/^[0-7]$/) && (newData.isNumber())"
+              }
+            },
+            "an": {
+              "i": {
+                ".validate": "newData.isNumber()"
+              },
+              "k": {
+                ".validate": "newData.isString() && newData.val().length <= 8"
+              },
+              "t": {
+                ".validate": "newData.isNumber()"
+              },
+              "dur": {
+                ".validate": "newData.isNumber()"
+              },
+              "fx": {
+                ".validate": "newData.isNumber()"
+              },
+              "fy": {
+                ".validate": "newData.isNumber()"
+              },
+              "tx": {
+                ".validate": "newData.isNumber()"
+              },
+              "ty": {
+                ".validate": "newData.isNumber()"
+              },
+              "fr": {
+                "$i": {
+                  ".validate": "$i.matches(/^[0-6]$/) && (newData.isNumber())"
+                }
+              },
+              "to": {
+                "$i": {
+                  ".validate": "$i.matches(/^[0-6]$/) && (newData.isNumber())"
+                }
+              },
+              "$other": {
+                ".validate": false
+              }
+            },
+            "$other": {
+              ".validate": false
+            }
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "$other": {
+          ".validate": false
         }
       }
     }
