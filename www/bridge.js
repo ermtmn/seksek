@@ -10,6 +10,27 @@
   if (!cfg || !cfg.apiKey || !window.firebase) return; // yapılandırma yoksa çevrimdışı oyun
 
   firebase.initializeApp(cfg);
+
+  // App Check: yalnızca mağaza uygulamasında (iOS App Attest / Android Play Integrity).
+  // Jeton yerel eklentiden alınır ve Firebase istekleriyle birlikte gönderilir.
+  try {
+    var Cap = window.Capacitor;
+    if (Cap && Cap.isNativePlatform && Cap.isNativePlatform() && firebase.appCheck && firebase.appCheck.CustomProvider) {
+      var AC = (Cap.Plugins && Cap.Plugins.FirebaseAppCheck) || (Cap.registerPlugin && Cap.registerPlugin('FirebaseAppCheck'));
+      if (AC && AC.getToken) {
+        var acReady = AC.initialize ? AC.initialize({}).catch(function (e) { console.warn('appcheck init', e); }) : Promise.resolve();
+        var provider = new firebase.appCheck.CustomProvider({
+          getToken: function () {
+            return acReady.then(function () { return AC.getToken({ forceRefresh: false }); }).then(function (r) {
+              return { token: r.token, expireTimeMillis: r.expireTimeMillis || (Date.now() + 30 * 60 * 1000) };
+            });
+          }
+        });
+        firebase.appCheck().activate(provider, true);
+      }
+    }
+  } catch (e) { console.warn('appcheck', e); }
+
   var auth = firebase.auth();
   var fs = firebase.firestore();
   var rtdb = firebase.database();

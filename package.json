@@ -10,13 +10,14 @@
   },
   "dependencies": {
     "@capacitor-community/in-app-review": "^8.0.0",
-    "@capacitor/android": "^9.1.0",
-    "@capacitor/core": "^9.1.0",
-    "@capacitor/ios": "^9.1.0",
-    "firebase": "^13.4.0"
+    "@capacitor-firebase/app-check": "^9.0.0",
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/ios": "^9.2.0",
+    "firebase": "^13.5.1"
   },
   "devDependencies": {
-    "@capacitor/cli": "^9.1.0"
+    "@capacitor/cli": "^9.2.0"
   },
-  "appVersion": "1.0.2"
+  "appVersion": "1.0.3"
 }

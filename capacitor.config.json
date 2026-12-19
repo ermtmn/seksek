@@ -3,6 +3,22 @@
   "appName": "Seksek",
   "webDir": "www",
   "backgroundColor": "#2a2c30",
-  "android": { "backgroundColor": "#2a2c30" },
-  "ios": { "backgroundColor": "#2a2c30", "contentInset": "never" }
+  "android": {
+    "backgroundColor": "#2a2c30"
+  },
+  "ios": {
+    "backgroundColor": "#2a2c30",
+    "contentInset": "never"
+  },
+  "experimental": {
+    "ios": {
+      "spm": {
+        "packageOptions": {
+          "@capacitor-firebase/app-check": {
+            "symlink": true
+          }
+        }
+      }
+    }
+  }
 }
